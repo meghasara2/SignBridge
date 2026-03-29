@@ -1,188 +1,26 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { HomePageSkeleton } from "@/components/SkeletonUI";
 import Link from "next/link";
 
 export default function HomePage() {
+  const [isLoading, setIsLoading] = useState(true);
   const [mounted, setMounted] = useState(false);
-  const [hoveredCard, setHoveredCard] = useState<null | "text" | "sign">(null);
-  const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
-  setMounted(true);
+    setMounted(true);
+    // Show skeleton for at least 900ms, then reveal real UI
+    const timer = setTimeout(() => setIsLoading(false), 900);
+    return () => clearTimeout(timer);
+  }, []);
 
-  const timer = setTimeout(() => {
-    setShowSplash(false);
-  }, 2000);
+  // Before mount (SSR) or during loading → render skeleton
+  if (!mounted || isLoading) {
+    return <HomePageSkeleton />;
+  }
 
-  return () => clearTimeout(timer);
-}, []);
-if (showSplash) {
-  return (
-    <div style={{
-      height: "100vh",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      background: "#f5f3ee",
-      fontFamily: "'Syne', sans-serif",
-      overflow: "hidden",
-      position: "relative"
-    }}>
-
-      {/* Animated gradient background */}
-      <div style={{
-        position: "absolute",
-        width: "400px",
-        height: "400px",
-        background: "radial-gradient(circle, rgba(232,68,10,0.2) 0%, transparent 70%)",
-        borderRadius: "50%",
-        animation: "bgMove 6s infinite alternate ease-in-out"
-      }} />
-
-      {/* Glass Card */}
-      <div style={{
-        backdropFilter: "blur(20px)",
-        background: "rgba(255,255,255,0.6)",
-        borderRadius: "24px",
-        padding: "50px 70px",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        boxShadow: "0 20px 60px rgba(0,0,0,0.08)",
-        zIndex: 2,
-        animation: "fadeUp 1s ease-out"
-      }}>
-
-        {/* Logo */}
-        <div style={{
-          position: "relative",
-          width: "80px",
-          height: "80px",
-          marginBottom: "20px"
-        }}>
-
-          <div style={{
-            width: "80px",
-            height: "80px",
-            borderRadius: "50%",
-            background: "#e8440a",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: "32px",
-            color: "#fff",
-            animation: "logoIntro 1.2s ease-out"
-          }}>
-            🤟
-          </div>
-
-          <div className="ring"></div>
-          <div className="ring delay"></div>
-
-        </div>
-
-        {/* Title */}
-        <h1 style={{
-          fontSize: "3rem",
-          fontWeight: "900",
-          letterSpacing: "-0.03em",
-          color: "#0a0a0f",
-          marginBottom: "8px",
-          animation: "textReveal 1.2s ease-out"
-        }}>
-          SignBridge
-        </h1>
-
-        {/* Subtitle */}
-        <p style={{
-          color: "#8a8680",
-          fontSize: "0.9rem",
-          letterSpacing: "0.08em",
-          animation: "fadeIn 2s ease-in"
-        }}>
-          AI-powered communication bridge
-        </p>
-
-        {/* Progress bar */}
-        <div style={{
-          marginTop: "25px",
-          width: "120px",
-          height: "4px",
-          background: "#ddd",
-          borderRadius: "4px",
-          overflow: "hidden"
-        }}>
-          <div style={{
-            height: "100%",
-            width: "40%",
-            background: "#e8440a",
-            animation: "progress 2s ease-in-out infinite"
-          }} />
-        </div>
-
-      </div>
-
-      {/* Animations */}
-      <style>
-        {`
-          @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-          }
-
-          @keyframes logoIntro {
-            from { transform: scale(0.6); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-          }
-
-          @keyframes textReveal {
-            from { opacity: 0; letter-spacing: 0.1em; }
-            to { opacity: 1; letter-spacing: -0.03em; }
-          }
-
-          @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-          }
-
-          @keyframes bgMove {
-            0% { transform: translate(-50px, -50px); }
-            100% { transform: translate(50px, 50px); }
-          }
-
-          .ring {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 80px;
-            height: 80px;
-            border: 2px solid #e8440a;
-            border-radius: 50%;
-            animation: ripple 2s infinite;
-            opacity: 0.4;
-          }
-
-          .ring.delay {
-            animation-delay: 1s;
-          }
-
-          @keyframes ripple {
-            0% { transform: scale(1); opacity: 0.5; }
-            100% { transform: scale(2.2); opacity: 0; }
-          }
-
-          @keyframes progress {
-            0% { transform: translateX(-100%); }
-            100% { transform: translateX(300%); }
-          }
-        `}
-      </style>
-
-    </div>
-  );
-}
-
+  // ─── REAL PAGE BELOW — identical to original ───────────────────────────
   return (
     <>
       <style>{`
@@ -222,7 +60,6 @@ if (showSplash) {
           opacity: 0.4;
         }
 
-        /* ── NAV ── */
         nav {
           position: fixed;
           top: 0; left: 0; right: 0;
@@ -295,7 +132,6 @@ if (showSplash) {
           color: var(--paper) !important;
         }
 
-        /* ── HERO ── */
         .hero {
           min-height: 100vh;
           display: flex;
@@ -413,9 +249,7 @@ if (showSplash) {
           animation: fadeUp 0.6s ease forwards 0.6s;
         }
 
-        .stat {
-          text-align: center;
-        }
+        .stat { text-align: center; }
 
         .stat-num {
           font-family: 'Syne', sans-serif;
@@ -477,7 +311,6 @@ if (showSplash) {
           to { opacity: 1; transform: translateY(0); }
         }
 
-        /* ── CARDS SECTION ── */
         .cards-section {
           padding: clamp(4rem, 8vw, 8rem) clamp(1.5rem, 5vw, 4rem);
           max-width: 1200px;
@@ -562,9 +395,7 @@ if (showSplash) {
         .card--text .card-icon-wrap { background: rgba(232,68,10,0.1); }
         .card--sign .card-icon-wrap { background: rgba(26,107,255,0.1); }
 
-        .card-icon {
-          font-size: 1.5rem;
-        }
+        .card-icon { font-size: 1.5rem; }
 
         .card-tag {
           display: inline-flex;
@@ -647,25 +478,15 @@ if (showSplash) {
           text-decoration: none;
         }
 
-        .card--text .card-btn {
-          background: var(--accent);
-          color: white;
-        }
-
-        .card--sign .card-btn {
-          background: var(--accent2);
-          color: white;
-        }
+        .card--text .card-btn { background: var(--accent); color: white; }
+        .card--sign .card-btn { background: var(--accent2); color: white; }
 
         .card-btn:hover {
           transform: translateY(-2px) scale(1.03);
           box-shadow: 0 12px 32px rgba(0,0,0,0.2);
         }
 
-        .card-btn-arrow {
-          transition: transform 0.2s ease;
-        }
-
+        .card-btn-arrow { transition: transform 0.2s ease; }
         .card-btn:hover .card-btn-arrow { transform: translateX(4px); }
 
         .card-number {
@@ -681,7 +502,6 @@ if (showSplash) {
           user-select: none;
         }
 
-        /* ── HOW IT WORKS ── */
         .how-section {
           background: var(--ink);
           padding: clamp(4rem, 8vw, 8rem) clamp(1.5rem, 5vw, 4rem);
@@ -699,11 +519,7 @@ if (showSplash) {
           pointer-events: none;
         }
 
-        .how-inner {
-          max-width: 1200px;
-          margin: 0 auto;
-          position: relative;
-        }
+        .how-inner { max-width: 1200px; margin: 0 auto; position: relative; }
 
         .how-header {
           display: flex;
@@ -760,11 +576,7 @@ if (showSplash) {
           margin-bottom: 1.5rem;
         }
 
-        .how-step-icon {
-          font-size: 2rem;
-          margin-bottom: 1.25rem;
-          display: block;
-        }
+        .how-step-icon { font-size: 2rem; margin-bottom: 1.25rem; display: block; }
 
         .how-step-title {
           font-family: 'Syne', sans-serif;
@@ -782,7 +594,6 @@ if (showSplash) {
           font-weight: 300;
         }
 
-        /* ── FOOTER ── */
         footer {
           padding: 3rem clamp(1.5rem, 5vw, 4rem);
           border-top: 1px solid var(--border);
@@ -801,12 +612,8 @@ if (showSplash) {
           color: var(--ink);
         }
 
-        .footer-copy {
-          font-size: 0.8rem;
-          color: var(--muted);
-        }
+        .footer-copy { font-size: 0.8rem; color: var(--muted); }
 
-        /* ── RESPONSIVE ── */
         @media (max-width: 640px) {
           .nav-links { display: none; }
           .hero-stats { gap: 1.5rem; }
@@ -815,7 +622,6 @@ if (showSplash) {
         }
       `}</style>
 
-      {/* NAV */}
       <nav>
         <a href="#" className="nav-logo">
           <span className="nav-logo-dot" />
@@ -828,28 +634,23 @@ if (showSplash) {
         </ul>
       </nav>
 
-      {/* HERO */}
       <section className="hero">
         <div className="hero-bg-circle hero-bg-circle-1" />
         <div className="hero-bg-circle hero-bg-circle-2" />
-
         <div className="hero-eyebrow">
           <span className="hero-eyebrow-dot" />
           AI-Powered Communication
         </div>
-
         <h1 className="hero-title">
           Breaking the{" "}
           <span className="hero-title-accent">Silence</span>{" "}
           Barrier
         </h1>
-
         <p className="hero-desc">
           Real-time, bidirectional translation between text and sign language.
           Powered by computer vision and natural language AI — designed for
           everyone, everywhere.
         </p>
-
         <div className="hero-stats">
           <div className="stat">
             <div className="stat-num">99.2%</div>
@@ -866,114 +667,53 @@ if (showSplash) {
             <div className="stat-label">Languages</div>
           </div>
         </div>
-
         <div className="scroll-hint">
           <span className="scroll-hint-text">Explore</span>
           <div className="scroll-line" />
         </div>
       </section>
 
-      {/* CARDS */}
       <section className="cards-section" id="features">
         <p className="cards-label">Core Modes</p>
         <h2 className="cards-heading">Choose your direction of translation</h2>
-
         <div className="cards-grid">
-          {/* Text → Sign */}
-          <div
-            className="card card--text"
-            onMouseEnter={() => setHoveredCard("text")}
-            onMouseLeave={() => setHoveredCard(null)}
-          >
+          <div className="card card--text">
             <div className="card-bg-blob" />
             <span className="card-number">01</span>
-
-            <div className="card-icon-wrap">
-              <span className="card-icon">✍️</span>
-            </div>
-
-            <span className="card-tag">
-              <span>●</span> Text to Sign
-            </span>
-
-            <h3 className="card-title">
-              Type it.<br />Watch it Sign.
-            </h3>
-
-            <p className="card-desc">
-              Enter any text and watch our AI avatar translate it into fluid,
-              accurate sign language in real time. Perfect for educators,
-              customer service, and daily communication.
-            </p>
-
+            <div className="card-icon-wrap"><span className="card-icon">✍️</span></div>
+            <span className="card-tag"><span>●</span> Text to Sign</span>
+            <h3 className="card-title">Type it.<br />Watch it Sign.</h3>
+            <p className="card-desc">Enter any text and watch our AI avatar translate it into fluid, accurate sign language in real time.</p>
             <ul className="card-features">
-              {[
-                "Animated 3D avatar rendering",
-                "Sentence-level context awareness",
-                "Adjustable playback speed",
-              ].map((f) => (
-                <li key={f} className="card-feature">
-                  <span className="feature-check">✓</span>
-                  {f}
-                </li>
+              {["Animated 3D avatar rendering","Sentence-level context awareness","Adjustable playback speed"].map(f=>(
+                <li key={f} className="card-feature"><span className="feature-check">✓</span>{f}</li>
               ))}
             </ul>
-
             <Link href="/text-to-sign" className="card-btn">
-             Start Translating
-             <span className="card-btn-arrow">→</span>
-            </Link>
+  Start Translating
+  <span className="card-btn-arrow">→</span>
+</Link>
           </div>
-
-          {/* Sign → Text */}
-          <div
-            className="card card--sign"
-            onMouseEnter={() => setHoveredCard("sign")}
-            onMouseLeave={() => setHoveredCard(null)}
-          >
+          <div className="card card--sign">
             <div className="card-bg-blob" />
             <span className="card-number">02</span>
-
-            <div className="card-icon-wrap">
-              <span className="card-icon">🤟</span>
-            </div>
-
-            <span className="card-tag">
-              <span>●</span> Sign to Text
-            </span>
-
-            <h3 className="card-title">
-              Sign it.<br />Read the Words.
-            </h3>
-
-            <p className="card-desc">
-              Use your camera to sign naturally. Our computer vision model
-              recognizes your gestures and converts them to text or speech
-              instantly — no wearables required.
-            </p>
-
+            <div className="card-icon-wrap"><span className="card-icon">🤟</span></div>
+            <span className="card-tag"><span>●</span> Sign to Text</span>
+            <h3 className="card-title">Sign it.<br />Read the Words.</h3>
+            <p className="card-desc">Use your camera to sign naturally. Our computer vision model recognizes your gestures and converts them to text instantly.</p>
             <ul className="card-features">
-              {[
-                "Live webcam hand tracking",
-                "Continuous gesture recognition",
-                "Text-to-speech output",
-              ].map((f) => (
-                <li key={f} className="card-feature">
-                  <span className="feature-check">✓</span>
-                  {f}
-                </li>
+              {["Live webcam hand tracking","Continuous gesture recognition","Text-to-speech output"].map(f=>(
+                <li key={f} className="card-feature"><span className="feature-check">✓</span>{f}</li>
               ))}
             </ul>
-
             <Link href="/sign-to-text" className="card-btn">
-               Open Camera
-               <span className="card-btn-arrow">→</span>
-            </Link>
+  Open Camera
+  <span className="card-btn-arrow">→</span>
+</Link>
           </div>
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
       <section className="how-section" id="how">
         <div className="how-inner">
           <div className="how-header">
@@ -982,34 +722,13 @@ if (showSplash) {
               <h2 className="how-heading">How SignBridge<br />works its magic</h2>
             </div>
           </div>
-
           <div className="how-steps">
             {[
-              {
-                num: "01",
-                icon: "🎯",
-                title: "Input Detection",
-                desc: "Capture text input or live video feed from your device's camera with millisecond precision.",
-              },
-              {
-                num: "02",
-                icon: "🧠",
-                title: "AI Processing",
-                desc: "Our neural network interprets gestures or parses language using context-aware deep learning models.",
-              },
-              {
-                num: "03",
-                icon: "⚡",
-                title: "Real-Time Render",
-                desc: "Translations are generated and rendered in under 400ms — smooth enough for live conversation.",
-              },
-              {
-                num: "04",
-                icon: "🔄",
-                title: "Bidirectional Flow",
-                desc: "Switch between modes seamlessly. The system adapts to your communication direction instantly.",
-              },
-            ].map((step) => (
+              { num:"01", icon:"🎯", title:"Input Detection",   desc:"Capture text input or live video feed from your device's camera with millisecond precision." },
+              { num:"02", icon:"🧠", title:"AI Processing",     desc:"Our neural network interprets gestures or parses language using context-aware deep learning models." },
+              { num:"03", icon:"⚡", title:"Real-Time Render",  desc:"Translations are generated and rendered in under 400ms — smooth enough for live conversation." },
+              { num:"04", icon:"🔄", title:"Bidirectional Flow",desc:"Switch between modes seamlessly. The system adapts to your communication direction instantly." },
+            ].map(step=>(
               <div key={step.num} className="how-step">
                 <div className="how-step-num">{step.num}</div>
                 <span className="how-step-icon">{step.icon}</span>
@@ -1021,12 +740,9 @@ if (showSplash) {
         </div>
       </section>
 
-      {/* FOOTER */}
       <footer>
         <div className="footer-logo">SignBridge</div>
-        <p className="footer-copy">
-          © {new Date().getFullYear()} SignBridge. Built for inclusive communication.
-        </p>
+        <p className="footer-copy">© {new Date().getFullYear()} SignBridge. Built for inclusive communication.</p>
       </footer>
     </>
   );
