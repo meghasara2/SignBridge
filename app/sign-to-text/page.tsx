@@ -70,6 +70,51 @@ function classify(raw:LM[]):Prediction|null{
   return null;
 }
 
+function detectGesture(raw: LM[]): string | null {
+  if (!raw || raw.length < 21) return null;
+
+  const lm = normalize(raw);
+
+  const iUp = up(lm, I3, I1);
+  const mUp = up(lm, M3, M1);
+  const rUp = up(lm, R3, R1);
+  const pUp = up(lm, P3, P1);
+
+  const iDown = down(lm, I3, I0);
+  const mDown = down(lm, M3, M0);
+  const rDown = down(lm, R3, R0);
+  const pDown = down(lm, P3, P0);
+
+  const thumbUp = lm[T4].y < lm[T1].y - 0.2;
+
+  if (thumbUp && iDown && mDown && rDown && pDown) {
+    return "Thank You";
+  }
+
+  if (iUp && mUp && rUp && pUp) {
+    return "Stop";
+  }
+
+  if (iDown && mDown && rDown && pDown) {
+    return "Help";
+  }
+
+  if (iUp && mDown && rDown && pDown) {
+    return "Wait";
+  }
+  
+// 🤙 Call Me (thumb + pinky up)
+  if (thumbUp && pUp && iDown && mDown && rDown) {
+    return "Call Me";
+  }
+
+// 👌 OK (thumb close to index)
+  if (tipD(lm, T4, I3) < 0.1 && mDown && rDown && pDown) {
+    return "OK";
+  }
+  return null;
+}
+
 /* ═══════════════════════════════════════════════════
    DRAW SKELETON — UNCHANGED
 ═══════════════════════════════════════════════════ */
@@ -166,7 +211,20 @@ function SignToTextPageInner(){
     ctx.clearRect(0,0,canvas.width,canvas.height);
     const hasHand=res.multiHandLandmarks?.length>0;setHandSeen(hasHand);
     if(!hasHand){lastRef.current=null;setCurrent(null);return;}
-    const raw:LM[]=res.multiHandLandmarks[0];const pred=classify(raw);setCurrent(pred);
+    const raw:LM[]=res.multiHandLandmarks[0];const gesture = detectGesture(raw);
+
+if (gesture) {
+  setCurrent({
+    letter: gesture,
+    confidence: 1
+  });
+
+  drawSkeleton(ctx, raw, canvas.width, canvas.height, true);
+  return;
+}
+
+const pred = classify(raw);
+setCurrent(pred);
     drawSkeleton(ctx,raw,canvas.width,canvas.height,!!pred);
     if(pred&&pred.letter!==lastRef.current&&!lockRef.current){
       lastRef.current=pred.letter;lockRef.current=true;
